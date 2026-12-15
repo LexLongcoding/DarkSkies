@@ -4,6 +4,9 @@ A synthesized (sample-free) drum instrument for modern dark techno: enormous, co
 snares, shimmering six-operator FM cymbals and synthetic toms, through a drum bus with a glowing 12AX7.
 VST3 + Standalone, Windows + Linux, built with JUCE 8. Free and open source (AGPL-3.0-or-later).
 
+**[Download the latest release](https://github.com/LexLongcoding/DarkSkies/releases/latest)** -
+**[User manual (PDF)](docs/DarkSkies-User-Manual.pdf)**
+
 Built on the DECU6000 codebase: the same rack / pad / sequencer layout, MIDI learn, patches, pattern files
 and multi-out.
 
@@ -98,6 +101,10 @@ mute / solo, live roll, song mode, trigger keys (84-99), REC, INT / MIDI / BOTH,
     c++ -std=c++17 -O2 -I Source Tests/sequencer_test.cpp -o sequencer_test && ./sequencer_test
     c++ -std=c++17 -O2 -I Source Tests/voice_render_test.cpp -o voice_test && ./voice_test
     cmake -B build -DSYNTH_BUILD_BENCH=ON && cmake --build build --target SynthPaintBench   # screenshots + demo render
+
+## The manual
+`docs/DarkSkies-User-Manual.pdf` is built by `docs/manual/make_manual.py` (`pip install reportlab`); it reads the
+control ranges, presets and kits straight from the source.
 
 ## Renaming
 The name lives in `Source/Product.h` and the two lines at the top of `CMakeLists.txt`.
