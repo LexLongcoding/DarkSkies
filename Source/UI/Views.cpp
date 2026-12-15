@@ -121,10 +121,10 @@ PadView::PadView (UiContext& c) : ctx (c), bus (c, true)
     }
     addAndMakeVisible (bus);
     presetButton.setColour (juce::TextButton::buttonOnColourId, lavender);
-    presetButton.onClick = [this]
+    juce::Component::SafePointer<PadView> safeThis (this);
+    presetButton.onClick = [this, safeThis]
     {
-        showVoicePresetMenu (ctx, selected, &presetButton,
-                             [safe = juce::Component::SafePointer<PadView> (this)] { if (safe != nullptr) safe->repaint(); });
+        showVoicePresetMenu (ctx, selected, &presetButton, [safeThis] { if (safeThis != nullptr) safeThis->repaint(); });
     };
     addAndMakeVisible (presetButton);
     selectPad (PadMap::Kick1);
