@@ -123,7 +123,9 @@ def controls(prefix, desc, accent=SLATE):
     return table(rows, [0.9 * inch, 3.5 * inch, 1.35 * inch, 0.75 * inch], accent=accent)
 
 PRESETS = re.findall(r'\{ C::(\w+), "([^"]+)"', open(os.path.join(ROOT, "Source", "VoicePresets.h")).read())
-KITS = re.findall(r'\{ "([A-Z0-9 ]+)", \{', open(os.path.join(ROOT, "Source", "FactoryPatches.h")).read())
+_FP = open(os.path.join(ROOT, "Source", "FactoryPatches.h")).read()
+KIT_ROWS = re.findall(r'\{ "([A-Z0-9 ]+)", Bus::(\w+),\s*\{ ([^}]*)\}', _FP)
+KITS = ["INIT"] + [k[0] for k in KIT_ROWS]
 
 # ---------------------------------------------------------------- page decoration
 def on_cover(c, doc):
@@ -184,7 +186,8 @@ story += bullets([
     "<b>Step sequencer</b> with 16 patterns; every voice has its own length up to 32 steps, so lines can run "
     "against each other in polyrhythms. Roll, shift, probability, swing, song mode.",
     "<b>Multi-out</b>: a stereo output per pad besides the main output.",
-    "<b>Four views</b> (RACK, PAD, SEQ, MASTER), MIDI learn for pads and knobs, kits and 49 voice presets.",
+    f"<b>Four views</b> (RACK, PAD, SEQ, MASTER), MIDI learn for pads and knobs, <b>{len(KITS)} kits</b> and "
+    f"<b>{len(PRESETS)} voice presets</b>.",
 ])
 story += [PageBreak()]
 
@@ -520,19 +523,37 @@ story += [PageBreak()]
 # 11 presets
 story += [P("11  Kits and voice presets", "h1"),
           P("Kits", "h2"),
-          P(f"A <b>kit</b> stores every sound and bus setting. Factory kits: {', '.join(KITS)}. Click the LCD for the kit "
-            f"menu, <b>Save As...</b> your own ({mono('.dspatch')} files in your user folder) and open the folder. Pad "
-            "layouts, MIDI mappings and patterns are not part of a kit."),
-          P("Voice presets", "h2"),
+          P(f"A <b>kit</b> stores every sound and bus setting. Click the LCD for the kit menu (or step with the arrows), "
+            f"<b>Save As...</b> your own ({mono('.dspatch')} files in your user folder) and open the folder. Pad layouts, "
+            "MIDI mappings and patterns are not part of a kit. Each factory kit picks a voice preset for every pad - "
+            "their names appear under the voices' titles in RACK VIEW - and a drum-bus character, and is gain-staged so "
+            "all kits play at a similar loudness with peaks below the output protection."),
+          table([["BUS CHARACTER", "WHAT IT SETS"],
+                 ["CLEAN", "A touch of tube, light compression, a little room."],
+                 ["WARM", "More tube and bias (even harmonics), moderate compression."],
+                 ["HOT", "Driven tube, 3:1 compression, extra attack."],
+                 ["CRUSH", "Tube pushed hard, 4:1 parallel compression - industrial density."],
+                 ["HALL", "Bigger, darker room, wider stereo."],
+                 ["TIGHT", "Small room, transients up, tails down."],
+                 ["WIDE", "Medium room, 150% width (lows stay mono)."]], [1.5 * inch, 5.0 * inch])]
+krows = [["KIT", "BUS", "KICK / SNARE / HATS / RIDE"]] + [["<b>INIT</b>", "-", "Every control at its default."]]
+for name, bus, presets in KIT_ROWS:
+    pr = [x.strip().strip('"') for x in presets.split(",")]
+    krows.append([f"<b>{name}</b>", bus.upper(), f"{pr[0].title()} / {pr[2].title()} / {pr[4].title()}, {pr[5].title()} / {pr[6].title()}"])
+story += [Spacer(1, 8), table(krows, [1.8 * inch, 0.7 * inch, 4.0 * inch]),
+          P(f"{len(KITS)} factory kits.", "cap"), PageBreak()]
+story += [P("Voice presets", "h2"),
           P("A <b>voice preset</b> loads one instrument's sound - every control except LEVEL and SEND, so your mix "
             "stays. Click a voice's title in RACK VIEW, or <b>VOICE PRESETS</b> in PAD VIEW. Kick presets load into either "
-            "kick, hat presets into either hat, ride / crash presets into either cymbal, tom presets into either tom.")]
+            "kick, snare presets into either snare, hat presets into either hat, ride / crash presets into either "
+            "cymbal, tom presets into either tom; each percussion / FX voice has its own set.")]
 cats = {}
 for c, n in PRESETS: cats.setdefault(c, []).append(n)
 names = {"DeepKicks": "DEEP KICKS", "HardKicks": "HARD KICKS", "DarkSnares": "DARK SNARES",
-         "MetallicHats": "METALLIC HATS", "RidesCrashes": "RIDES &amp; CRASHES", "SynthToms": "SYNTH TOMS"}
-story += [table([["CATEGORY", "PRESETS"]] + [[f"<b>{names[c]}</b>", ", ".join(v)] for c, v in cats.items()],
-                [1.5 * inch, 5.0 * inch]),
+         "MetallicHats": "METALLIC HATS", "RidesCrashes": "RIDES &amp; CRASHES", "SynthToms": "SYNTH TOMS",
+         "Rims": "RIMS + WOOD", "Claps": "CLAPS", "Shakers": "SHAKERS", "Bells": "BELLS", "Zaps": "ZAPS", "Phantoms": "PHANTOMS"}
+story += [table([["CATEGORY", "PRESETS"]] + [[f"<b>{names[c]}</b> ({len(v)})", ", ".join(v)] for c, v in cats.items()],
+                [1.6 * inch, 4.9 * inch]),
           P(f"{len(PRESETS)} voice presets in {len(cats)} categories.", "cap"), PageBreak()]
 
 # 12 tips

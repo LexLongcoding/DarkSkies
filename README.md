@@ -91,11 +91,13 @@ kick on 16). Velocity, accent, probability, roll (x2-x8), shift, swing (per patt
 mute / solo, live roll, song mode, trigger keys (84-99), REC, INT / MIDI / BOTH, pattern save / load.
 
 ## Presets
-- **Kits** (patch LCD): INIT, WAREHOUSE 4AM, INDUSTRIAL PRESSURE, HYPNOTIC DEPTH, BERLIN MINIMAL,
-  SUB CATHEDRAL. User kits are `.dspatch` files.
-- **Voice presets**: 49, in Deep Kicks, Hard Kicks, Dark Snares, Metallic Hats, Rides & Crashes, Synth Toms.
-  Click a voice's title in RACK VIEW, or VOICE PRESETS in PAD VIEW. A voice preset never changes LEVEL or
-  SEND, so your mix stays.
+- **53 kits** (patch LCD): INIT plus 52 factory kits - from WAREHOUSE 4AM, BERLIN MINIMAL and DUB TECHNO SPACE to
+  SCHRANZ ENGINE, BLACK SUN and WHITE NOISE CULT. Each picks a voice preset for every pad and a drum-bus
+  character (CLEAN, WARM, HOT, CRUSH, HALL, TIGHT, WIDE), and is gain-staged so kits play at a similar loudness
+  with peaks below the output protection. User kits are `.dspatch` files.
+- **120 voice presets** in 12 categories: Deep Kicks, Hard Kicks, Dark Snares, Metallic Hats, Rides & Crashes,
+  Synth Toms, Rims + Wood, Claps, Shakers, Bells, Zaps, Phantoms. Click a voice's title in RACK VIEW, or VOICE
+  PRESETS in PAD VIEW. A voice preset never changes LEVEL or SEND, so your mix stays.
 
 ## Tests
     c++ -std=c++17 -O2 -I Source Tests/sequencer_test.cpp -o sequencer_test && ./sequencer_test

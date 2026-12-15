@@ -1,6 +1,15 @@
 **Dark Skies - Digital Drum Synthesizer**: a synthesized (sample-free) drum instrument for modern dark techno.
 VST3 + Standalone, Windows + Linux. Free and open source (AGPL-3.0-or-later).
 
+## 0.2.0 - kits and presets
+- **53 kits** (was 6): 52 factory kits built from the voice presets, each with its own drum-bus character
+  (CLEAN, WARM, HOT, CRUSH, HALL, TIGHT, WIDE) and gain-staged so every kit plays at a similar loudness with
+  peaks below the output protection. Loading a kit shows each voice's preset name under its title.
+- **120 voice presets** (was 49) in 12 categories - new: Rims + Wood, Claps, Shakers, Bells, Zaps, Phantoms,
+  plus more kicks, snares, hats, rides / crashes and toms.
+- OUTPUT LEVEL now defaults to 60% for more headroom.
+- Manual: kit list with bus characters, every voice preset by category.
+
 ## 0.1.0 - first build
 - 16 voices on 16 pads, General MIDI layout (pad 1 = note 36 / C1, like Cubase's drum pads).
 - Four engines: hybrid kick (BODY / PUNCH / CLICK + WEIGHT macro), dual-resonator snare, six-operator

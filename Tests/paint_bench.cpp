@@ -77,6 +77,54 @@ int main (int argc, char** argv)
             }
     }
 
+    // every factory kit: play the demo pattern for 2 bars, check level and sanity
+    {
+        int problems = 0;
+        for (int k = 0; k < (int) p.patches.getEntries().size(); ++k)
+        {
+            if (! p.patches.getEntries()[(size_t) k].factory) continue;
+            p.patches.load (k);
+            p.reset();
+            const bool calibrate = juce::SystemStats::getEnvironmentVariable ("KIT_CALIBRATE", {}).isNotEmpty();
+            float kitLevel = p.apvts.getRawParameterValue ("master_level")->load();
+            if (calibrate)   // measure unprotected at unity, print the level that stages this kit
+            {
+                p.apvts.getParameter ("master_protect")->setValueNotifyingHost (0.0f);
+                p.apvts.getParameter ("master_level")->setValueNotifyingHost (1.0f);
+            }
+            p.playRequested = true;
+            double peak = 0.0, sum = 0.0; long n = 0; bool bad = false;
+            const int total = (int) (48000.0 * 60.0 / 128.0 * 8.0);
+            for (int pos = 0; pos < total; pos += 512)
+            {
+                juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer m;
+                p.processBlock (b, m);
+                for (int c = 0; c < 2; ++c)
+                    for (int i = 0; i < 512; ++i)
+                    {
+                        const float v = b.getSample (c, i);
+                        bad |= ! std::isfinite (v);
+                        peak = juce::jmax (peak, (double) std::abs (v)); sum += v * v; ++n;
+                    }
+            }
+            p.playRequested = false;
+            for (int i = 0; i < 200; ++i) { juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer m; p.processBlock (b, m); }
+            const double rmsDb = 10.0 * std::log10 (sum / (double) n + 1e-12);
+            if (calibrate)
+            {
+                const double lv = juce::jlimit (0.25, 1.0, juce::jmin (0.89 / peak, std::pow (10.0, (-14.0 - rmsDb) / 20.0)));
+                std::printf ("CAL %s|%.2f\n", p.patches.getEntries()[(size_t) k].name.toRawUTF8(), lv);
+                juce::ignoreUnused (kitLevel);
+            }
+            const bool flag = bad || peak > 0.985 || rmsDb < -30.0;
+            problems += flag ? 1 : 0;
+            std::printf ("%s kit %-22s peak %.3f  rms %6.1f dB\n", flag ? "!!" : "  ",
+                         p.patches.getEntries()[(size_t) k].name.toRawUTF8(), peak, rmsDb);
+        }
+        std::printf ("kits checked, %d flagged\n", problems);
+        p.patches.load (0);
+    }
+
     // trigger some pads so meters / glow show something, then screenshot each view
     std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
     ed->setSize (Theme::designWidth, Theme::designHeight);

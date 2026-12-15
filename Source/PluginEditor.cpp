@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 #include "PluginEditor.h"
+#include "FactoryPatches.h"
 
 // Standalone only: autosave (see timerCallback). The holder exists only in the Standalone app.
 #if JucePlugin_Build_Standalone
@@ -444,6 +445,24 @@ void SynthEditor::updatePatchText()
 {
     auto& pm = synth.patches;
     const int n = pm.getDisplayNumber();
+    if (pm.getCurrentName() != shownPatch)   // a kit was loaded: show its voice presets' names on the strips
+    {
+        shownPatch = pm.getCurrentName();
+        for (auto& name : synth.voicePresetName) name.clear();
+        const int i = pm.getCurrentIndex();
+        const auto& entries = pm.getEntries();
+        if (i >= 0 && i < static_cast<int> (entries.size()) && entries[static_cast<size_t> (i)].factory
+            && entries[static_cast<size_t> (i)].factoryIndex >= 1)
+        {
+            const auto& kit = FactoryPatches::kits()[static_cast<size_t> (entries[static_cast<size_t> (i)].factoryIndex - 1)];
+            for (int slot = 0; slot < 16; ++slot)
+                for (int pad = 0; pad < PadMap::numPads; ++pad)
+                    if (juce::String (Params::voicePrefixes[pad]) == FactoryPatches::kitSlots[slot])
+                        synth.voicePresetName[static_cast<size_t> (pad)] = kit.presets[slot];
+        }
+        machineView.repaint();
+        padView.repaint();
+    }
     lcd.setPatchText ("PATCH " + (n > 0 ? juce::String (n).paddedLeft ('0', 2) : juce::String ("--"))
                       + " // " + pm.getCurrentName() + (pm.isModified() ? " *" : ""));
 }

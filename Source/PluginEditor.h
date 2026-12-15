@@ -100,6 +100,7 @@ private:
     std::array<int, PadMap::numPads> seenHits {};
     int seenLearnCount = 0, seenCcLearnCount = 0, tickCount = 0;
     juce::MemoryBlock lastAutosave;   // Standalone autosave
+    juce::String shownPatch;          // kit whose preset names the strips show
     void adaptFrameRate();
     double frameStart = 0.0, frameMs = 0.0;   // the last frames' paint time (ms, smoothed)
 

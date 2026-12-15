@@ -228,7 +228,7 @@ namespace Params
         { "width_amount", "Stereo Width",     "WIDTH",  0.0f, 2.0f, 0.0f, 1.0f, U::Width },
         { "width_mono",   "Mono Below",       "MONO <", 40.0f, 400.0f, 120.0f, 140.0f, U::Hz },
 
-        { "master_level",   "Master Level",       "LEVEL",   0.0f, 1.0f, 0.0f, 0.7f, U::Percent },
+        { "master_level",   "Master Level",       "LEVEL",   0.0f, 1.0f, 0.0f, 0.6f, U::Percent },
         { "master_protect", "Output Protection",  "PROTECT", 0.0f, 1.0f, 0.0f, 1.0f, U::Toggle },
     };
 
