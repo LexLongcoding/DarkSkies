@@ -1,6 +1,12 @@
 **Dark Skies - Digital Drum Synthesizer**: a synthesized (sample-free) drum instrument for modern dark techno.
 VST3 + Standalone, Windows + Linux. Free and open source (AGPL-3.0-or-later).
 
+## 0.2.2 - fix: clicking pads didn't play them
+- **Fixed:** clicking a pad tile (PAD VIEW) or a voice's note bar (RACK VIEW) didn't play the voice - only the
+  sequencer and MIDI notes did. The click was queued and then cleared before the block was played.
+- Tests now click every pad tile and note bar in the real editor and check each voice sounds, and play MIDI
+  notes and clicks with the DAW stopped and playing.
+
 ## 0.2.1 - fix: Cubase couldn't close
 - **Fixed:** with Dark Skies in a project, Cubase (and other hosts on Windows) could hang when closing. The knob
   artwork (the abalone images) was kept in static storage and released while Windows unloaded the plug-in,

@@ -21,6 +21,48 @@ int main (int argc, char** argv)
     p.setPlayConfigDetails (0, 2, 48000.0, 512);
     p.prepareToPlay (48000.0, 512);
 
+    // MIDI notes and clicked pads must play whether the DAW is stopped or playing (SOURCE = BOTH, the default)
+    {
+        struct FakeHost : juce::AudioPlayHead
+        {
+            bool playing = false; double ppq = 0.0;
+            juce::Optional<PositionInfo> getPosition() const override
+            {
+                PositionInfo i; i.setBpm (128.0); i.setIsPlaying (playing); i.setPpqPosition (ppq); i.setTimeInSamples ((juce::int64) (ppq * 22500));
+                return i;
+            }
+        } host;
+        p.setPlayHead (&host);
+        auto silence = [&p] { for (int i = 0; i < 400; ++i) { juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer m; p.processBlock (b, m); } };
+        auto run = [&] (bool playing, bool midi, int pad)
+        {
+            silence();
+            host.playing = playing;
+            juce::MidiBuffer m;
+            if (midi) m.addEvent (juce::MidiMessage::noteOn (10, PadMap::firstNote + pad, (juce::uint8) 110), 10);
+            else p.auditionPad (pad);
+            double peak = 0.0;
+            for (int i = 0; i < 20; ++i)
+            {
+                juce::AudioBuffer<float> b (2, 512);
+                p.processBlock (b, m); m.clear();
+                if (playing) host.ppq += 512.0 / 22500.0;
+                peak = juce::jmax (peak, (double) b.getMagnitude (0, 512));
+            }
+            host.playing = false;
+            return peak;
+        };
+        for (bool playing : { false, true })
+            for (bool midi : { true, false })
+            {
+                const double pk = run (playing, midi, PadMap::Snare1);
+                std::printf ("%s %s %s -> peak %.3f\n", pk > 0.05 ? "PASS" : "FAIL", midi ? "MIDI note" : "clicked pad",
+                             playing ? "(DAW playing)" : "(DAW stopped)", pk);
+            }
+        p.setPlayHead (nullptr);
+        silence();
+    }
+
     // a demo pattern in slot 1: polyrhythmic hats (length 7 / 5), 32-step kick + snare
     auto& pat = p.sequencer.patterns[0];
     using namespace PadMap;
@@ -153,6 +195,38 @@ int main (int argc, char** argv)
             png.writeImageToStream (img, *s);
     }
     p.playRequested = false;
+
+    // a real mouse click on each rack strip's note bar and each pad tile must play its voice
+    {
+        std::vector<PadControl*> controls;
+        std::function<void (juce::Component*)> collect = [&] (juce::Component* c)
+        {
+            if (auto* pc = dynamic_cast<PadControl*> (c)) controls.push_back (pc);
+            for (auto* ch : c->getChildren()) collect (ch);
+        };
+        int ok = 0, total = 0;
+        for (int v : { 0, 1 })   // rack view (note bars), pad view (tiles)
+        {
+            editor->showView (v);
+            controls.clear();
+            collect (ed.get());
+            for (auto* pc : controls)
+            {
+                if (! pc->isShowing() && ! pc->isVisible()) continue;
+                for (int i = 0; i < 300; ++i) { juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer m; p.processBlock (b, m); }
+                auto src = juce::Desktop::getInstance().getMainMouseSource();
+                const auto pos = pc->getLocalBounds().getCentre().toFloat();
+                juce::MouseEvent e (src, pos, juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier), 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                                    pc, pc, juce::Time::getCurrentTime(), pos, juce::Time::getCurrentTime(), 1, false);
+                pc->mouseDown (e);
+                double peak = 0.0;
+                for (int i = 0; i < 80; ++i) { juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer m; p.processBlock (b, m); peak = juce::jmax (peak, (double) b.getMagnitude (0, 512)); }
+                ++total; ok += peak > 0.01 ? 1 : 0;
+                if (peak <= 0.01) std::printf ("FAIL click on %s (%s) silent\n", PadMap::names[(size_t) pc->getPad()], v == 0 ? "rack" : "pad view");
+            }
+        }
+        std::printf ("%s mouse clicks: %d of %d pads / note bars played their voice\n", ok == total && total > 0 ? "PASS" : "FAIL", ok, total);
+    }
     ed.reset();
     return 0;
 }

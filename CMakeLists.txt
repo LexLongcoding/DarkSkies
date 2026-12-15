@@ -5,7 +5,7 @@ set(PRODUCT_TARGET       "DarkSkies")           # file names: DarkSkies.vst3, Da
 set(PRODUCT_DISPLAY_NAME "Dark Skies")          # the name your DAW shows
 # ----
 
-project(${PRODUCT_TARGET} VERSION 0.2.1)
+project(${PRODUCT_TARGET} VERSION 0.2.2)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

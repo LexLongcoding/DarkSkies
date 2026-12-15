@@ -568,11 +568,6 @@ void SynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     ensureCapacity (numSamples);   // host sent more than it promised: grow (rare)
     padUsed.fill (false);
 
-    // pads clicked in the editor play at the start of the block
-    for (size_t p = 0; p < pendingAudition.size(); ++p)
-        if (pendingAudition[p].exchange (false))
-            addEvent (0, static_cast<int> (p), 0.85f);
-
     float* left  = buffer.getWritePointer (0);
     float* right = buffer.getNumChannels() > 1 ? buffer.getWritePointer (1) : nullptr;
 
@@ -592,8 +587,12 @@ void SynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         ownOutputMask.store (mask, std::memory_order_relaxed);
     }
 
-    // 1) gather this block's hits: sequencer steps and MIDI note-ons (both via the engine) + delayed hits now due
+    // 1) gather this block's hits: pads clicked in the editor (at the start of the block), sequencer steps,
+    //    MIDI note-ons, and delayed hits now due
     numEvents = 0;
+    for (size_t p = 0; p < pendingAudition.size(); ++p)
+        if (pendingAudition[p].exchange (false))
+            addEvent (0, static_cast<int> (p), 0.85f);
     dseq::Sequencer::Transport transport;
     if (auto* host = getPlayHead())
     {
