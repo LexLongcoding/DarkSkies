@@ -3,6 +3,7 @@
 
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <map>
 
 // Look of the editor: black and slate surfaces with deep purple highlights - a dark, spectral purple aura
 // over brushed-black hardware. Core instruments are deep purple, the added percussion / FX pads orchid;
@@ -35,6 +36,15 @@ namespace Theme
     };
     // Hold one of these (the editor does) to keep the embedded fonts loaded.
     using FontKeeper = juce::SharedResourcePointer<Typefaces>;
+
+    // The abalone shell and each knob's cached close-up. Shared and reference-counted, held by the editor
+    // (KnobArtKeeper), so it is freed with the last editor - while JUCE is still running.
+    struct KnobArt
+    {
+        juce::Image shell;
+        std::map<std::pair<int, int>, juce::Image> inlays;
+    };
+    using KnobArtKeeper = juce::SharedResourcePointer<KnobArt>;
 
     juce::Font display (float height, bool black = false);   // titles (Orbitron-derived)
     juce::Font mono (float height);                           // labels, LCD (Share Tech Mono)

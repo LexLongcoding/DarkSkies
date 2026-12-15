@@ -90,10 +90,21 @@ namespace Theme
             return img;
         }
 
+        // The knob artwork lives in a shared, reference-counted object held by every open editor (KnobArtKeeper),
+        // never in a function-level static: a static juce::Image would be destroyed when the plug-in library
+        // unloads - after JUCE has shut down - which can hang the host on exit.
+        Theme::KnobArt& art()
+        {
+            juce::SharedResourcePointer<Theme::KnobArt> p;   // cheap while an editor holds one
+            return *p;
+        }
+
         const juce::Image& abalone()
         {
-            static const juce::Image img = makeAbalone (512);   // one large shell; each knob shows its own close-up
-            return img;
+            auto& a = art();
+            if (a.shell.isNull())
+                a.shell = makeAbalone (512);   // one large shell; each knob shows its own close-up
+            return a.shell;
         }
     }
 
@@ -102,7 +113,7 @@ namespace Theme
         // A knob's own piece of shell, square, unrotated, at the size it is drawn. Cached by (seed, size).
         const juce::Image& inlayFor (int seed, int size)
         {
-            static std::map<std::pair<int, int>, juce::Image> cache;
+            auto& cache = art().inlays;
             size = juce::jlimit (8, 400, size);
             auto& slot = cache[{ seed, size }];
             if (slot.isValid())

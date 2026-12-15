@@ -102,7 +102,8 @@ mute / solo, live roll, song mode, trigger keys (84-99), REC, INT / MIDI / BOTH,
 ## Tests
     c++ -std=c++17 -O2 -I Source Tests/sequencer_test.cpp -o sequencer_test && ./sequencer_test
     c++ -std=c++17 -O2 -I Source Tests/voice_render_test.cpp -o voice_test && ./voice_test
-    cmake -B build -DSYNTH_BUILD_BENCH=ON && cmake --build build --target SynthPaintBench   # screenshots + demo render
+    cmake -B build -DSYNTH_BUILD_BENCH=ON && cmake --build build --target SynthPaintBench   # screenshots + demo render + kit levels
+    cmake --build build --target SynthHostTest && ./SynthHostTest "build/DarkSkies_artefacts/Release/VST3/Dark Skies.vst3"   # load / unload like a DAW
 
 ## The manual
 `docs/DarkSkies-User-Manual.pdf` is built by `docs/manual/make_manual.py` (`pip install reportlab`); it reads the

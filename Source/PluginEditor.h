@@ -80,6 +80,7 @@ private:
 
     SynthProcessor& synth;   // (AudioProcessorEditor already has a 'processor' member)
     Theme::FontKeeper fonts;
+    Theme::KnobArtKeeper knobArt;   // knob images: freed with the editor, never at library unload
     Theme::LookAndFeel lnf;
     UiContext ctx;
 

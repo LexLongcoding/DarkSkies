@@ -5,7 +5,7 @@ set(PRODUCT_TARGET       "DarkSkies")           # file names: DarkSkies.vst3, Da
 set(PRODUCT_DISPLAY_NAME "Dark Skies")          # the name your DAW shows
 # ----
 
-project(${PRODUCT_TARGET} VERSION 0.2.0)
+project(${PRODUCT_TARGET} VERSION 0.2.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -100,4 +100,15 @@ if(SYNTH_BUILD_BENCH)
         JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JUCE_MODAL_LOOPS_PERMITTED=1)
     target_link_libraries(SynthPaintBench PRIVATE juce::juce_audio_utils SynthFonts
         juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+endif()
+
+# VST3 host test (loads the built plug-in like a DAW, opens / closes it, unloads it, exits):
+#   cmake -B build -DSYNTH_BUILD_BENCH=ON && cmake --build build --target SynthHostTest
+if(SYNTH_BUILD_BENCH)
+    juce_add_console_app(SynthHostTest PRODUCT_NAME "SynthHostTest")
+    target_sources(SynthHostTest PRIVATE Tests/host_test.cpp)
+    target_compile_definitions(SynthHostTest PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_MODAL_LOOPS_PERMITTED=1
+        JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(SynthHostTest PRIVATE juce::juce_audio_processors juce::juce_gui_basics
+        juce::juce_recommended_config_flags)
 endif()

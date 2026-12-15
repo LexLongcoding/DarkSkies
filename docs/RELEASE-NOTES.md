@@ -1,6 +1,14 @@
 **Dark Skies - Digital Drum Synthesizer**: a synthesized (sample-free) drum instrument for modern dark techno.
 VST3 + Standalone, Windows + Linux. Free and open source (AGPL-3.0-or-later).
 
+## 0.2.1 - fix: Cubase couldn't close
+- **Fixed:** with Dark Skies in a project, Cubase (and other hosts on Windows) could hang when closing. The knob
+  artwork (the abalone images) was kept in static storage and released while Windows unloaded the plug-in,
+  after JUCE's Direct2D graphics had shut down. It now belongs to the editor and is freed when the last
+  editor closes. Sound and presets are unchanged.
+- New VST3 host test (`Tests/host_test.cpp`): loads, plays, deletes and unloads the plug-in three times and checks
+  the host exits.
+
 ## 0.2.0 - kits and presets
 - **53 kits** (was 6): 52 factory kits built from the voice presets, each with its own drum-bus character
   (CLEAN, WARM, HOT, CRUSH, HALL, TIGHT, WIDE) and gain-staged so every kit plays at a similar loudness with
