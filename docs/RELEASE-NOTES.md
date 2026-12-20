@@ -1,6 +1,14 @@
 **Dark Skies - Digital Drum Synthesizer**: a synthesized (sample-free) drum instrument for modern dark techno.
 VST3 + Standalone, Windows + Linux. Free and open source (AGPL-3.0-or-later).
 
+## 0.2.3 - fix: patterns stop with the trigger key
+- **Fixed: a pattern now stops when its trigger key's note ends.** Before, releasing a slot's trigger key
+  (or the DAW's note ending) handed playback back to the selected pattern whenever SOURCE was INT or BOTH,
+  so the sequence carried on with the DAW; with PLAY on it carried on too. Now a trigger key takes over: from
+  the first key until the DAW stops, patterns play only while a key is held, and the note-off stops the pattern
+  right there, including swung, rolled or shifted hits still to come. A key also switches PLAY off. With no
+  trigger keys used, SOURCE INT / BOTH play the selected pattern with the DAW as before.
+
 ## 0.2.2 - fix: clicking pads didn't play them
 - **Fixed:** clicking a pad tile (PAD VIEW) or a voice's note bar (RACK VIEW) didn't play the voice - only the
   sequencer and MIDI notes did. The click was queued and then cleared before the block was played.
